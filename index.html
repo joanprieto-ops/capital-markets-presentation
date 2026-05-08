@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capital Markets — Presentación 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-deep: #0a1628;
+    --blue-mid: #102040;
+    --blue-accent: #1a6bff;
+    --blue-light: #4d9fff;
+    --blue-glow: rgba(26,107,255,0.18);
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --white: #f0f4ff;
+    --white-dim: rgba(240,244,255,0.6);
+    --white-faint: rgba(240,244,255,0.15);
+    --border: rgba(240,244,255,0.1);
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--blue-deep);
+    color: var(--white);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(26,107,255,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 80% 80%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      var(--blue-deep);
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(26,107,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,107,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--blue-light);
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--white-dim);
+    font-weight: 300;
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+
+  .metric-card {
+    background: var(--blue-mid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue-accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .metric-card.active, .metric-card:hover {
+    border-color: rgba(26,107,255,0.4);
+    transform: translateY(-2px);
+  }
+
+  .metric-card.active::before { opacity: 1; }
+
+  .metric-icon {
+    font-size: 20px;
+    margin-bottom: 12px;
+    opacity: 0.7;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-family: var(--font-display);
+    font-size: 36px;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .metric-sub {
+    font-size: 12px;
+    color: var(--white-dim);
+    font-weight: 300;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .panel {
+    background: var(--blue-mid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+  }
+
+  .panel-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .mic-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--blue-accent);
+    background: transparent;
+    color: var(--blue-light);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s;
+    margin-bottom: 1rem;
+  }
+
+  .mic-btn:hover { background: var(--blue-glow); }
+
+  .mic-btn.recording {
+    border-color: #ff4d4d;
+    color: #ff8080;
+    animation: pulse-red 1s infinite;
+  }
+
+  @keyframes pulse-red {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,77,77,0.3); }
+    50% { box-shadow: 0 0 0 8px rgba(255,77,77,0); }
+  }
+
+  .transcript-box {
+    background: rgba(240,244,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-height: 64px;
+    font-size: 14px;
+    color: var(--white-dim);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .transcript-box.has-text {
+    color: var(--white);
+    font-style: normal;
+  }
+
+  .quick-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 1rem;
+  }
+
+  .qb {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--white-dim);
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all 0.2s;
+  }
+
+  .qb:hover {
+    border-color: var(--blue-accent);
+    color: var(--blue-light);
+    background: var(--blue-glow);
+  }
+
+  .claude-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue-accent), var(--blue-light));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .avatar.speaking {
+    animation: pulse-blue 0.8s infinite;
+  }
+
+  @keyframes pulse-blue {
+    0%,100% { box-shadow: 0 0 0 0 rgba(26,107,255,0.5); }
+    50% { box-shadow: 0 0 0 10px rgba(26,107,255,0); }
+  }
+
+  .avatar-name { font-size: 14px; font-weight: 500; color: var(--white); }
+  .avatar-state { font-size: 12px; color: var(--white-dim); font-weight: 300; }
+
+  .wave {
+    display: none;
+    align-items: center;
+    gap: 3px;
+    margin-left: auto;
+  }
+
+  .wave.visible { display: flex; }
+
+  .wbar {
+    width: 3px; border-radius: 2px;
+    background: var(--blue-accent);
+    animation: wv 0.7s ease-in-out infinite;
+  }
+  .wbar:nth-child(2) { animation-delay: 0.1s; }
+  .wbar:nth-child(3) { animation-delay: 0.2s; }
+  .wbar:nth-child(4) { animation-delay: 0.3s; }
+  .wbar:nth-child(5) { animation-delay: 0.15s; }
+  @keyframes wv { 0%,100% { height: 4px; } 50% { height: 18px; } }
+
+  .response-box {
+    background: rgba(240,244,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    min-height: 80px;
+    font-size: 14px;
+    color: var(--white-dim);
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  .response-box.has-text {
+    color: var(--white);
+    font-style: normal;
+  }
+
+  .response-box .highlight { color: var(--blue-light); font-weight: 500; }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .stop-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,100,100,0.3);
+    background: transparent;
+    color: #ff8080;
+    font-family: var(--font-body);
+    font-size: 12px;
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+  }
+
+  .stop-btn.visible { display: block; }
+  .stop-btn:hover { background: rgba(255,100,100,0.1); }
+
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--white-dim);
+    margin-left: auto;
+  }
+
+  input[type=range] {
+    width: 80px;
+    accent-color: var(--blue-accent);
+  }
+
+  .chart-section {
+    background: var(--blue-mid);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .chart-section.visible { display: block; }
+  .chart-title-label { font-size: 13px; color: var(--white-dim); margin-bottom: 1rem; font-weight: 300; }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 2rem;
+    font-size: 12px;
+    color: var(--white-dim);
+    font-weight: 300;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #3b6d11;
+    animation: blink 2s infinite;
+  }
+
+  .status-dot.active { background: var(--blue-accent); animation: blink-fast 0.8s infinite; }
+  .status-dot.speaking { background: var(--gold); animation: blink-fast 0.5s infinite; }
+
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  @keyframes blink-fast { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .mic-icon {
+    width: 18px; height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="container">
+
+  <header>
+    <div class="eyebrow">Presentación interna · 2026</div>
+    <h1>Capital Markets<br><em>Performance Overview</em></h1>
+    <p class="subtitle">Interacción en tiempo real con Claude — datos precargados</p>
+  </header>
+
+  <div class="metrics-row">
+    <div class="metric-card" id="mc-nav">
+      <div class="metric-icon">⏱</div>
+      <div class="metric-label">NAV on time</div>
+      <div class="metric-value">98%</div>
+      <div class="metric-sub">Cumplimiento 2026</div>
+    </div>
+    <div class="metric-card" id="mc-trades">
+      <div class="metric-icon">⇄</div>
+      <div class="metric-label">Trades ejecutados</div>
+      <div class="metric-value">5,000</div>
+      <div class="metric-sub">Total acumulado</div>
+    </div>
+    <div class="metric-card" id="mc-txn">
+      <div class="metric-icon">🏦</div>
+      <div class="metric-label">Transacciones bancarias</div>
+      <div class="metric-value">7,000</div>
+      <div class="metric-sub">Total acumulado · 450M €</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="panel-label">Tu pregunta</div>
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()">
+        <svg class="mic-icon" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0014 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
+        <span id="mic-label">Pulsa y habla</span>
+      </button>
+      <div class="transcript-box" id="transcript">Aquí aparecerá lo que digas...</div>
+      <div class="quick-btns">
+        <button class="qb" onclick="askText('¿Cuántos trades hicimos en 2026?')">Trades 2026</button>
+        <button class="qb" onclick="askText('¿Cuál fue el NAV calculado a tiempo?')">NAV on time</button>
+        <button class="qb" onclick="askText('¿Cuántas transacciones bancarias procesamos?')">Transacciones</button>
+        <button class="qb" onclick="askText('Dame un resumen de todas las métricas de 2026')">Resumen general</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">Respuesta de Claude</div>
+      <div class="claude-header">
+        <div class="avatar" id="avatar">C</div>
+        <div>
+          <div class="avatar-name">Claude</div>
+          <div class="avatar-state" id="avatar-state">Listo para responder</div>
+        </div>
+        <div class="wave" id="wave">
+          <div class="wbar" style="height:4px"></div>
+          <div class="wbar" style="height:4px"></div>
+          <div class="wbar" style="height:4px"></div>
+          <div class="wbar" style="height:4px"></div>
+          <div class="wbar" style="height:4px"></div>
+        </div>
+      </div>
+      <div class="response-box" id="responseBox">La respuesta aparecerá aquí y se leerá en voz alta...</div>
+      <div class="controls-row">
+        <button class="stop-btn" id="stopBtn" onclick="stopSpeech()">■ Detener voz</button>
+        <div class="speed-wrap">
+          <span>Velocidad</span>
+          <input type="range" min="0.7" max="1.4" step="0.1" value="1.0" id="speedSlider" oninput="document.getElementById('speedVal').textContent=parseFloat(this.value).toFixed(1)+'x'">
+          <span id="speedVal">1.0x</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-section" id="chartSection">
+    <div class="chart-title-label" id="chartLabel">Visualización</div>
+    <div style="position:relative;height:200px;">
+      <canvas id="mainChart" role="img" aria-label="Gráfico de la métrica consultada"></canvas>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Sistema listo · Micrófono disponible</span>
+  </div>
+
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Eres Claude, el asistente de Capital Markets de la empresa. Participas en una presentación en vivo delante del equipo directivo.
+
+Datos reales de 2026:
+- NAV Calculado a tiempo: 98% (benchmark del sector: 95%)
+- Trades ejecutados: 5,000 (crecimiento del 12% vs 2025, pico en Q3 con 1,450)
+- Transacciones bancarias: 7,000 (71% pagos salientes, 22% cobros, 7% ajustes; volumen total: 450M €)
+
+REGLAS:
+- Responde siempre en español
+- Empieza SIEMPRE con "Pues Joan,"
+- Sé conciso (máximo 3-4 frases), natural y profesional
+- Menciona el dato exacto con contexto breve
+- Tono: analista financiero experto, cálido y directo
+- Sin markdown, asteriscos ni listas — solo texto plano fluido para ser leído en voz alta`;
+
+let recognition = null;
+let isRecording = false;
+let chartInstance = null;
+
+function setStatus(state) {
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  const map = {
+    idle: ['', 'Sistema listo · Micrófono disponible'],
+    listening: ['active', 'Escuchando tu pregunta...'],
+    thinking: ['active', 'Claude está procesando...'],
+    speaking: ['speaking', 'Claude está respondiendo en voz alta...']
+  };
+  const [cls, label] = map[state] || ['', 'Sistema listo'];
+  dot.className = 'status-dot' + (cls ? ' ' + cls : '');
+  txt.textContent = label;
+}
+
+function toggleMic() {
+  if (isRecording) { stopMic(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    document.getElementById('transcript').textContent = 'Reconocimiento de voz no disponible en este navegador. Usa los botones rápidos.';
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = 'es-ES';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('mic-label').textContent = 'Escuchando... (clic para parar)';
+    setStatus('listening');
+    const t = document.getElementById('transcript');
+    t.textContent = '';
+    t.classList.remove('has-text');
+  };
+
+  recognition.onresult = (e) => {
+    let interim = '', final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    const t = document.getElementById('transcript');
+    t.textContent = final || interim;
+    t.classList.add('has-text');
+    if (final) { stopMic(); askText(final); }
+  };
+
+  recognition.onerror = (e) => {
+    stopMic();
+    document.getElementById('transcript').textContent = 'No se pudo capturar audio. Verifica los permisos del micrófono.';
+  };
+
+  recognition.onend = () => { if (isRecording) stopMic(); };
+  recognition.start();
+}
+
+function stopMic() {
+  isRecording = false;
+  if (recognition) { try { recognition.stop(); } catch(e){} }
+  document.getElementById('micBtn').classList.remove('recording');
+  document.getElementById('mic-label').textContent = 'Pulsa y habla';
+  setStatus('idle');
+}
+
+async function askText(question) {
+  if (!question.trim()) return;
+  stopSpeech();
+
+  const t = document.getElementById('transcript');
+  t.textContent = question;
+  t.classList.add('has-text');
+
+  const rb = document.getElementById('responseBox');
+  rb.textContent = 'Claude está pensando...';
+  rb.classList.remove('has-text');
+
+  document.getElementById('avatar-state').textContent = 'Procesando...';
+  document.getElementById('wave').classList.remove('visible');
+  document.getElementById('avatar').classList.remove('speaking');
+  setStatus('thinking');
+
+  highlightCard(question);
+
+  let responseText = '';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: question }]
+      })
+    });
+    const data = await res.json();
+    responseText = data.content?.find(b => b.type === 'text')?.text || getFallback(question);
+  } catch(e) {
+    responseText = getFallback(question);
+  }
+
+  rb.textContent = responseText;
+  rb.classList.add('has-text');
+  document.getElementById('avatar-state').textContent = 'Hablando...';
+  document.getElementById('wave').classList.add('visible');
+  document.getElementById('avatar').classList.add('speaking');
+  document.getElementById('stopBtn').classList.add('visible');
+  setStatus('speaking');
+  renderChart(question);
+  speak(responseText);
+}
+
+function speak(text) {
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'es-ES';
+  utter.rate = parseFloat(document.getElementById('speedSlider').value);
+  utter.pitch = 1.0;
+  const voices = speechSynthesis.getVoices();
+  const v = voices.find(v => v.lang.startsWith('es') && v.name.toLowerCase().includes('google'))
+          || voices.find(v => v.lang.startsWith('es'));
+  if (v) utter.voice = v;
+  utter.onend = () => {
+    document.getElementById('avatar').classList.remove('speaking');
+    document.getElementById('wave').classList.remove('visible');
+    document.getElementById('avatar-state').textContent = 'Listo para responder';
+    document.getElementById('stopBtn').classList.remove('visible');
+    setStatus('idle');
+  };
+  speechSynthesis.speak(utter);
+}
+
+function stopSpeech() {
+  speechSynthesis.cancel();
+  document.getElementById('avatar').classList.remove('speaking');
+  document.getElementById('wave').classList.remove('visible');
+  document.getElementById('avatar-state').textContent = 'Listo para responder';
+  document.getElementById('stopBtn').classList.remove('visible');
+  setStatus('idle');
+}
+
+function highlightCard(q) {
+  document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
+  const ql = q.toLowerCase();
+  if (ql.includes('trade')) document.getElementById('mc-trades').classList.add('active');
+  else if (ql.includes('nav')) document.getElementById('mc-nav').classList.add('active');
+  else if (ql.includes('transacci') || ql.includes('bancar')) document.getElementById('mc-txn').classList.add('active');
+}
+
+function renderChart(q) {
+  const ql = q.toLowerCase();
+  const section = document.getElementById('chartSection');
+  section.classList.add('visible');
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+  const isDark = true;
+  const gridColor = 'rgba(240,244,255,0.06)';
+  const tickColor = 'rgba(240,244,255,0.4)';
+
+  if (ql.includes('trade')) {
+    document.getElementById('chartLabel').textContent = 'Trades por trimestre — 2026';
+    chartInstance = new Chart(document.getElementById('mainChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Q1','Q2','Q3','Q4'],
+        datasets: [{ label: 'Trades', data: [1050,1200,1450,1300], backgroundColor: ['rgba(26,107,255,0.4)','rgba(26,107,255,0.4)','rgba(26,107,255,0.9)','rgba(26,107,255,0.65)'], borderRadius: 6 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+          y: { beginAtZero: true, ticks: { color: tickColor, callback: v => v.toLocaleString() }, grid: { color: gridColor } }
+        }
+      }
+    });
+  } else if (ql.includes('nav')) {
+    document.getElementById('chartLabel').textContent = 'NAV on time — empresa vs benchmark sector';
+    chartInstance = new Chart(document.getElementById('mainChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Nuestra empresa','Benchmark sector'],
+        datasets: [{ data: [98,95], backgroundColor: ['rgba(26,107,255,0.85)','rgba(240,244,255,0.15)'], borderRadius: 6 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+          y: { min: 88, max: 100, ticks: { color: tickColor, callback: v => v + '%' }, grid: { color: gridColor } }
+        }
+      }
+    });
+  } else if (ql.includes('transacci') || ql.includes('bancar')) {
+    document.getElementById('chartLabel').textContent = 'Composición de transacciones bancarias — 2026';
+    chartInstance = new Chart(document.getElementById('mainChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Pagos salientes (71%)','Cobros (22%)','Ajustes (7%)'],
+        datasets: [{ data: [4970,1540,490], backgroundColor: ['rgba(26,107,255,0.85)','rgba(77,159,255,0.6)','rgba(201,168,76,0.5)'], borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { color: tickColor, font: { size: 12 }, padding: 16 } } },
+        cutout: '62%'
+      }
+    });
+  } else {
+    document.getElementById('chartLabel').textContent = 'Resumen de métricas — real vs objetivo 2026';
+    chartInstance = new Chart(document.getElementById('mainChart'), {
+      type: 'bar',
+      data: {
+        labels: ['NAV on time (%)', 'Trades (÷100)', 'Transacciones (÷100)'],
+        datasets: [
+          { label: 'Real 2026', data: [98,50,70], backgroundColor: 'rgba(26,107,255,0.85)', borderRadius: 4 },
+          { label: 'Objetivo', data: [95,45,65], backgroundColor: 'rgba(240,244,255,0.15)', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: tickColor, font: { size: 12 } } } },
+        scales: {
+          x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+          y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } }
+        }
+      }
+    });
+  }
+}
+
+function getFallback(q) {
+  const ql = q.toLowerCase();
+  if (ql.includes('trade')) return 'Pues Joan, en 2026 ejecutamos un total de 5.000 trades, con un crecimiento del 12% respecto al año anterior. El trimestre más activo fue el tercero, con 1.450 operaciones.';
+  if (ql.includes('nav')) return 'Pues Joan, el NAV fue calculado a tiempo en el 98% de los casos durante 2026, superando el benchmark del sector que se sitúa en el 95%. Un resultado excelente para el equipo.';
+  if (ql.includes('transacci') || ql.includes('bancar')) return 'Pues Joan, procesamos 7.000 transacciones bancarias en 2026 por un volumen total de 450 millones de euros. El 71% fueron pagos salientes y el 22% cobros entrantes.';
+  return 'Pues Joan, en 2026 cerramos con resultados muy sólidos: 98% de NAV calculado a tiempo, 5.000 trades ejecutados con un crecimiento del 12%, y 7.000 transacciones bancarias por más de 450 millones de euros.';
+}
+
+speechSynthesis.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
